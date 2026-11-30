@@ -50,7 +50,10 @@
         
         .cv-container { background: var(--white); border-radius: 12px; box-shadow: 0 4px 20px var(--shadow); overflow: hidden; border: 1px solid var(--border); }
         
-        .cv-embed { width: 100%; height: calc(100vh - 200px); min-height: 800px; border: none; }
+        .cv-pages { background: var(--bg-alt); padding: 1.5rem; min-height: 600px; }
+        .cv-pages canvas { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto 1.5rem; background: #fff; box-shadow: 0 2px 12px var(--shadow); }
+        .cv-pages canvas:last-child { margin-bottom: 0; }
+        .cv-pages p { text-align: center; padding: 3rem 1rem; }
         
         .cv-notice { padding: 1.5rem 2rem; background: var(--bg-alt); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; }
         .cv-notice-icon { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -77,7 +80,8 @@
         @media (max-width: 768px) {
             .nav-links { display: none; }
             .page-header h1 { font-size: 2rem; }
-            .cv-embed { min-height: 600px; }
+            .cv-pages { padding: 0.5rem; }
+            .cv-pages canvas { margin-bottom: 0.5rem; }
         }
     </style>
 </head>
@@ -125,12 +129,9 @@
             </div>
             
             <!-- Embedded CV PDF, hosted in this repository as Mamkhezri_CV.pdf -->
-            <iframe 
-                class="cv-embed" 
-                src="Mamkhezri_CV.pdf"
-                allow="autoplay"
-                title="Jamal Mamkhezri CV">
-            </iframe>
+            <div class="cv-pages" id="cv-pages" aria-label="Jamal Mamkhezri CV">
+                <p>Loading the CV. If it does not appear, <a href="Mamkhezri_CV.pdf">open the PDF</a>.</p>
+            </div>
         </div>
         
         
@@ -140,9 +141,39 @@
         <p>© 2026 Jamal Mamkhezri. All rights reserved. | <a href="index.html">Back to Home</a></p>
     </footer>
     
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
         // To update the CV: overwrite Mamkhezri_CV.pdf in this repository with the new PDF,
         // change the "Last updated" line above, then commit and push.
+        // The pages are drawn with PDF.js so the preview also works on phones.
+        (function () {
+            var box = document.getElementById('cv-pages');
+            function fallback() {
+                box.innerHTML = '<p>The preview could not be loaded. <a href="Mamkhezri_CV.pdf">Open the CV (PDF)</a>.</p>';
+            }
+            if (!window.pdfjsLib) { fallback(); return; }
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            pdfjsLib.getDocument('Mamkhezri_CV.pdf').promise.then(function (pdf) {
+                box.innerHTML = '';
+                var width = Math.min(box.clientWidth, 900);
+                var ratio = Math.min(window.devicePixelRatio || 1, 2);
+                var chain = Promise.resolve();
+                for (var n = 1; n <= pdf.numPages; n++) {
+                    (function (num) {
+                        chain = chain.then(function () { return pdf.getPage(num); }).then(function (page) {
+                            var scale = width / page.getViewport({ scale: 1 }).width * ratio;
+                            var viewport = page.getViewport({ scale: scale });
+                            var canvas = document.createElement('canvas');
+                            canvas.width = viewport.width;
+                            canvas.height = viewport.height;
+                            box.appendChild(canvas);
+                            return page.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                        });
+                    })(n);
+                }
+                return chain;
+            }).catch(fallback);
+        })();
     </script>
 </body>
 </html>
