@@ -42,5 +42,5 @@ This runs from Jamal's Mac and not from CI on purpose: Google returns 403 to Git
 
 ## CV source (standing reference)
 
-- Current CV PDF: `/Users/jamalm/Library/CloudStorage/GoogleDrive-khezri.jamal@gmail.com/My Drive/Resume/JM_CV_Oct2026_LaTeX.pdf` (LaTeX source `JM_CV_Oct2026_LaTeX.tex` in the same folder). `cv.html` embeds and links Google Drive copies of the CV; bump its "Last updated" line whenever the CV changes.
+- Current CV PDF: `/Users/jamalm/Library/CloudStorage/GoogleDrive-khezri.jamal@gmail.com/My Drive/Resume/JM_CV_Oct2026_LaTeX.pdf` (LaTeX source `JM_CV_Oct2026_LaTeX.tex` in the same folder). `cv.html` embeds and links `Mamkhezri_CV.pdf`, a copy of that PDF hosted in this repo (switched from Google Drive links on 2026-11-29 because the Drive copies were private or deleted). Whenever the CV changes, copy the new PDF over `Mamkhezri_CV.pdf` and bump the "Last updated" line in `cv.html`.
 - Roles as of Oct 2026: Chevron Endowed Professor (Fall 2024 to current); Graduate Director, MA Economics & PURE Program, and Associate Director, Center for Public Utilities (both from Fall 2026). The old MA Economics Program Associate Director title is retired.
